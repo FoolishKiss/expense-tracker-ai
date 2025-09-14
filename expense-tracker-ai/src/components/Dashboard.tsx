@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { TrendingUp, Calendar, PieChart, DollarSign } from 'lucide-react';
+import { TrendingUp, Calendar, PieChart, DollarSign, Download } from 'lucide-react';
 import { Expense } from '@/types';
-import { calculateExpenseSummary, formatCurrency } from '@/utils/expense-utils';
+import { calculateExpenseSummary, formatCurrency, exportExpensesToCSV, downloadCSV } from '@/utils/expense-utils';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 
 interface DashboardProps {
   expenses: Expense[];
@@ -12,6 +13,19 @@ interface DashboardProps {
 
 export function Dashboard({ expenses }: DashboardProps) {
   const summary = calculateExpenseSummary(expenses);
+
+  const handleExportData = () => {
+    if (expenses.length === 0) {
+      alert('No expenses to export');
+      return;
+    }
+
+    const csvContent = exportExpensesToCSV(expenses);
+    const today = new Date().toISOString().split('T')[0];
+    const filename = `expenses-${today}.csv`;
+
+    downloadCSV(csvContent, filename);
+  };
 
   const summaryCards = [
     {
@@ -46,6 +60,18 @@ export function Dashboard({ expenses }: DashboardProps) {
 
   return (
     <div className="space-y-6">
+      {/* Export Button */}
+      <div className="flex justify-end">
+        <Button
+          onClick={handleExportData}
+          icon={Download}
+          disabled={expenses.length === 0}
+          variant={expenses.length === 0 ? 'outline' : 'primary'}
+        >
+          Export Data
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryCards.map((card, index) => (
           <Card key={index} className="hover:shadow-lg transition-shadow">
