@@ -137,17 +137,11 @@ export function CloudExportHub({ expenses }: CloudExportHubProps) {
       pending: 'bg-yellow-100 text-yellow-800'
     };
 
-    const icons = {
-      active: CheckCircle,
-      error: AlertCircle,
-      pending: Clock
-    };
-
-    const Icon = icons[status];
-
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${colors[status]}`}>
-        <Icon className="w-3 h-3" />
+        {status === 'active' && <CheckCircle className="w-3 h-3" />}
+        {status === 'error' && <AlertCircle className="w-3 h-3" />}
+        {status === 'pending' && <Clock className="w-3 h-3" />}
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     );
